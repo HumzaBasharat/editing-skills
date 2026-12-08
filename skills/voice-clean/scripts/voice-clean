@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VENV_PY="${SKILL_DIR}/.venv/bin/python"
+
+if [[ ! -x "${VENV_PY}" ]]; then
+  echo "[voice-clean] First-run setup: initializing isolated Python .venv..." >&2
+  python3 -m venv "${SKILL_DIR}/.venv" >&2
+  "${SKILL_DIR}/.venv/bin/pip" install --upgrade pip -q >&2
+  "${SKILL_DIR}/.venv/bin/pip" install -r "${SKILL_DIR}/requirements.txt" -q >&2
+  echo "[voice-clean] Setup complete." >&2
+fi
+
+exec "${VENV_PY}" "${SKILL_DIR}/scripts/voice_clean.py" "$@"
